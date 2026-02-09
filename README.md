@@ -64,7 +64,7 @@ All other characters (including `?`) are treated as literals so that query strin
 - `resolveChatbotUrl(chatbot, accountIndex)` — Returns the chatbot's new-chat URL, substituting `{ACCOUNT}` with the account index when account switching is configured.
 - `findChatbot(chatbotId, customChatbots)` — Looks up a chatbot by ID across both built-in and custom chatbot lists.
 
-**`storage.js`** wraps `chrome.storage.local` with async CRUD functions for both configurations and custom chatbots. It also handles first-run initialization, seeding three default configurations.
+**`storage.js`** wraps `chrome.storage.local` with async CRUD functions for both configurations and custom chatbots. It also handles first-run initialization, seeding a default configuration.
 
 ### Service Worker (`background.js`)
 
@@ -159,8 +159,6 @@ Both forms support add and edit modes, with the same form pre-filled for edits. 
 | Name | Chatbot | URL Filter | Template |
 |------|---------|-----------|----------|
 | YouTube Summary | Gemini | `*://*.youtube.com/watch*` | Summarize this YouTube video in detail: {URL} |
-| Summarize Article | ChatGPT | `*://*/*` | Please read and summarize this article: {URL} |
-| Explain This Page | Claude | `*://*/*` | Please explain what this page is about: {URL} |
 
 ## Permissions
 

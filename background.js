@@ -62,7 +62,7 @@ chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
   }
 });
 
-async function handleOpenChatbot({ configName, chatbotId, message, accountIndex }) {
+async function handleOpenChatbot({ chatbotId, message, accountIndex }) {
   const customChatbots = await getCustomChatbots();
   const chatbot = findChatbot(chatbotId, customChatbots);
 

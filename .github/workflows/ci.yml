@@ -1,0 +1,105 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  validate:
+    name: Validate extension
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate manifest.json is valid JSON
+        run: python3 -c "import json; json.load(open('manifest.json'))"
+
+      - name: Check manifest required fields
+        run: |
+          python3 -c "
+          import json, sys
+          m = json.load(open('manifest.json'))
+          required = ['manifest_version', 'name', 'version', 'permissions']
+          missing = [f for f in required if f not in m]
+          if missing:
+              print(f'Missing required fields: {missing}')
+              sys.exit(1)
+          if m['manifest_version'] != 3:
+              print(f'Expected manifest_version 3, got {m[\"manifest_version\"]}')
+              sys.exit(1)
+          print('Manifest OK')
+          "
+
+      - name: Verify all referenced files exist
+        run: |
+          python3 -c "
+          import json, os, sys
+          m = json.load(open('manifest.json'))
+          files = []
+
+          # Service worker
+          bg = m.get('background', {})
+          if 'service_worker' in bg:
+              files.append(bg['service_worker'])
+
+          # Popup
+          action = m.get('action', {})
+          if 'default_popup' in action:
+              files.append(action['default_popup'])
+
+          # Options page
+          if 'options_page' in m:
+              files.append(m['options_page'])
+
+          # Icons
+          for icons in [m.get('icons', {}), action.get('default_icon', {})]:
+              files.extend(icons.values())
+
+          missing = [f for f in files if not os.path.exists(f)]
+          if missing:
+              print(f'Missing files referenced in manifest: {missing}')
+              sys.exit(1)
+          print(f'All {len(files)} referenced files exist')
+          "
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install ESLint
+        run: npm install --no-save eslint@9 globals@15 @eslint/js@9
+
+      - name: Create ESLint config
+        run: |
+          cat > eslint.config.mjs << 'ESLINTEOF'
+          import globals from "globals";
+          import js from "@eslint/js";
+
+          export default [
+            js.configs.recommended,
+            {
+              languageOptions: {
+                ecmaVersion: 2022,
+                sourceType: "module",
+                globals: {
+                  ...globals.browser,
+                  chrome: "readonly",
+                },
+              },
+              rules: {
+                "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+              },
+            },
+          ];
+          ESLINTEOF
+
+      - name: Run ESLint
+        run: npx eslint '*.js' 'shared/*.js'
