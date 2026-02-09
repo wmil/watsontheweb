@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Watson The Web – Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <h1>Watson The Web</h1>
+
+    <!-- ── Configurations ──────────────────────────────── -->
+    <section id="configs-section">
+      <div class="section-header">
+        <h2>Configurations</h2>
+        <button id="add-config-btn" class="btn btn-primary">Add Configuration</button>
+      </div>
+
+      <table id="configs-table" class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Chatbot</th>
+            <th>URL Filter</th>
+            <th>Enabled</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="configs-tbody"></tbody>
+      </table>
+      <p id="configs-empty" class="empty-message" hidden>No configurations yet.</p>
+    </section>
+
+    <!-- ── Configuration Form (Add / Edit) ─────────────── -->
+    <section id="config-form-section" class="form-section" hidden>
+      <h2 id="config-form-title">Add Configuration</h2>
+      <form id="config-form">
+        <input type="hidden" id="config-id">
+
+        <label for="config-name">Name</label>
+        <input type="text" id="config-name" required placeholder="e.g. YouTube Summary">
+
+        <label for="config-chatbot">Chatbot</label>
+        <select id="config-chatbot" required></select>
+
+        <label for="config-url-filter">URL Filter</label>
+        <input type="text" id="config-url-filter" required placeholder="*://*.youtube.com/watch*">
+        <small>Use <code>*</code> for any characters (except /), <code>**</code> for any characters, <code>?</code> for a single character.</small>
+
+        <label for="config-template">Prompt Template</label>
+        <textarea id="config-template" rows="3" required placeholder="Summarize this page: {URL}"></textarea>
+        <small>Use <code>{URL}</code> as a placeholder for the current tab's URL.</small>
+
+        <div id="account-index-group" hidden>
+          <label for="config-account-index">Account Index</label>
+          <input type="number" id="config-account-index" min="0" placeholder="0">
+          <small>Google account index for account switching (0 = default).</small>
+        </div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="config-enabled" checked>
+          Enabled
+        </label>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" id="config-cancel" class="btn">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ── Custom Chatbots ─────────────────────────────── -->
+    <section id="chatbots-section">
+      <div class="section-header">
+        <h2>Custom Chatbots</h2>
+        <button id="add-chatbot-btn" class="btn btn-primary">Add Custom Chatbot</button>
+      </div>
+
+      <table id="chatbots-table" class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>URL</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="chatbots-tbody"></tbody>
+      </table>
+      <p id="chatbots-empty" class="empty-message" hidden>No custom chatbots.</p>
+    </section>
+
+    <!-- ── Custom Chatbot Form (Add / Edit) ────────────── -->
+    <section id="chatbot-form-section" class="form-section" hidden>
+      <h2 id="chatbot-form-title">Add Custom Chatbot</h2>
+      <form id="chatbot-form">
+        <input type="hidden" id="chatbot-id">
+
+        <label for="chatbot-name">Name</label>
+        <input type="text" id="chatbot-name" required placeholder="My Chatbot">
+
+        <label for="chatbot-url">New Chat URL</label>
+        <input type="url" id="chatbot-url" required placeholder="https://example.com/chat">
+
+        <label for="chatbot-selector">Input CSS Selector</label>
+        <input type="text" id="chatbot-selector" required placeholder='textarea, div[contenteditable="true"]'>
+        <small>CSS selector for the chatbot's text input element.</small>
+
+        <label class="checkbox-label">
+          <input type="checkbox" id="chatbot-account-switching">
+          Supports Account Switching
+        </label>
+
+        <div id="chatbot-account-url-group" hidden>
+          <label for="chatbot-account-url-pattern">Account URL Pattern</label>
+          <input type="text" id="chatbot-account-url-pattern" placeholder="https://example.com/u/{ACCOUNT}/chat">
+          <small>Must contain <code>{ACCOUNT}</code> placeholder.</small>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Save</button>
+          <button type="button" id="chatbot-cancel" class="btn">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <script src="options.js" type="module"></script>
+</body>
+</html>

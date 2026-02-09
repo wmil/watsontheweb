@@ -1,0 +1,104 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  width: 320px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 14px;
+  color: #1a1a1a;
+  background: #fff;
+}
+
+.header {
+  padding: 12px 16px 8px;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.header h1 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+#content {
+  min-height: 60px;
+}
+
+.message {
+  padding: 20px 16px;
+  text-align: center;
+  color: #666;
+  font-size: 13px;
+}
+
+.message a {
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.message a:hover {
+  text-decoration: underline;
+}
+
+.config-list {
+  list-style: none;
+}
+
+.config-item {
+  display: flex;
+  align-items: center;
+  padding: 10px 16px;
+  cursor: pointer;
+  border-bottom: 1px solid #f0f0f0;
+  transition: background 0.1s;
+}
+
+.config-item:hover {
+  background: #f5f7ff;
+}
+
+.config-item:last-child {
+  border-bottom: none;
+}
+
+.config-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.config-name {
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.config-chatbot {
+  font-size: 12px;
+  color: #888;
+  margin-top: 2px;
+}
+
+.config-arrow {
+  color: #ccc;
+  margin-left: 8px;
+  font-size: 12px;
+}
+
+.footer {
+  padding: 8px 16px 10px;
+  border-top: 1px solid #e5e5e5;
+  text-align: center;
+}
+
+.footer a {
+  font-size: 12px;
+  color: #2563eb;
+  text-decoration: none;
+}
+
+.footer a:hover {
+  text-decoration: underline;
+}
