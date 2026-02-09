@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Watson The Web – Settings</title>
+  <title>Watson the Web – Settings</title>
   <link rel="stylesheet" href="options.css">
 </head>
 <body>
   <div class="container">
-    <h1>Watson The Web</h1>
+    <h1>Watson the Web</h1>
 
     <!-- ── Configurations ──────────────────────────────── -->
     <section id="configs-section">
@@ -45,7 +45,7 @@
 
         <label for="config-url-filter">URL Filter</label>
         <input type="text" id="config-url-filter" required placeholder="*://*.youtube.com/watch*">
-        <small>Use <code>*</code> for any characters (except /), <code>**</code> for any characters, <code>?</code> for a single character.</small>
+        <small><code>**</code> matches anything. <code>*</code> matches anything except <code>/</code>. All other characters (including <code>?</code>) are literal.</small>
 
         <label for="config-template">Prompt Template</label>
         <textarea id="config-template" rows="3" required placeholder="Summarize this page: {URL}"></textarea>

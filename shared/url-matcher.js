@@ -2,13 +2,13 @@
  * Convert a user-friendly glob pattern to a RegExp.
  *
  * Supported syntax:
+ *   **  - matches any characters (including /)
  *   *   - matches any characters except /
- *   **  - matches any characters including /
- *   ?   - matches a single character
  *
- * All other regex special characters are escaped.
+ * All other characters (including ?) are treated as literals so that
+ * query strings like ?v=abc can be expressed naturally.
  *
- * Example: "*://*.youtube.com/watch*" matches
+ * Example: "*://*.youtube.com/watch?v=*" matches
  *          "https://www.youtube.com/watch?v=abc123"
  */
 export function globToRegex(pattern) {
@@ -24,10 +24,7 @@ export function globToRegex(pattern) {
     } else if (ch === "*") {
       regex += "[^/]*";
       i++;
-    } else if (ch === "?") {
-      regex += ".";
-      i++;
-    } else if ("\\^$.|+()[]{}".includes(ch)) {
+    } else if ("\\^$.?|+()[]{}".includes(ch)) {
       regex += "\\" + ch;
       i++;
     } else {

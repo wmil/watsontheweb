@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Watson The Web",
+  "name": "Watson the Web",
   "version": "1.0.0",
   "description": "Send the current tab's URL to an AI chatbot with a pre-configured prompt template.",
   "permissions": ["activeTab", "tabs", "storage", "scripting"],

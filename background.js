@@ -1,13 +1,58 @@
 import { findChatbot, resolveChatbotUrl } from "./shared/chatbots.js";
-import { getCustomChatbots, initializeDefaults } from "./shared/storage.js";
+import { getConfigurations, getCustomChatbots, initializeDefaults } from "./shared/storage.js";
+import { urlMatchesPattern } from "./shared/url-matcher.js";
 
 // Pending prompt fills: tabId -> { message, chatbot }
 const pendingFills = new Map();
 
 // Initialize defaults on install
 chrome.runtime.onInstalled.addListener(() => {
-  initializeDefaults();
+  initializeDefaults().then(() => updateBadge());
 });
+
+// ── Badge: show matching configuration count ────────
+
+chrome.action.setBadgeBackgroundColor({ color: "#2563eb" });
+
+async function updateBadge() {
+  try {
+    const tabs = await chrome.tabs.query({ active: true, lastFocusedWindow: true });
+    const tab = tabs[0];
+    if (!tab?.url) {
+      chrome.action.setBadgeText({ text: "" });
+      return;
+    }
+
+    const configs = await getConfigurations();
+    const count = configs.filter(
+      (c) => c.enabled && urlMatchesPattern(tab.url, c.urlFilter)
+    ).length;
+
+    chrome.action.setBadgeText({ text: count > 0 ? String(count) : "" });
+  } catch {
+    // Service worker may wake before any window exists
+  }
+}
+
+// Update badge when the user switches tabs
+chrome.tabs.onActivated.addListener(() => updateBadge());
+
+// Update badge when a tab navigates or finishes loading
+chrome.tabs.onUpdated.addListener((_tabId, changeInfo) => {
+  if (changeInfo.url || changeInfo.status === "complete") {
+    updateBadge();
+  }
+});
+
+// Update badge when configurations change in storage
+chrome.storage.onChanged.addListener((changes) => {
+  if (changes.configurations) {
+    updateBadge();
+  }
+});
+
+// Update badge on service worker startup
+updateBadge();
 
 // Handle messages from popup
 chrome.runtime.onMessage.addListener((request, _sender, sendResponse) => {
@@ -70,7 +115,7 @@ function fillPrompt(text, selector) {
       elapsed += INTERVAL;
       if (elapsed >= MAX_WAIT) {
         clearInterval(timer);
-        console.warn("[Watson The Web] Timed out waiting for input element:", selector);
+        console.warn("[Watson the Web] Timed out waiting for input element:", selector);
       }
     }
   }, INTERVAL);

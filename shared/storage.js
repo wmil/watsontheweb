@@ -81,25 +81,7 @@ const DEFAULT_CONFIGURATIONS = [
     template: "Summarize this YouTube video in detail: {URL}",
     accountIndex: null,
     enabled: true,
-  },
-  {
-    id: "default-summarize-article",
-    name: "Summarize Article",
-    chatbotId: "chatgpt",
-    urlFilter: "*://*/*",
-    template: "Please read and summarize this article: {URL}",
-    accountIndex: null,
-    enabled: true,
-  },
-  {
-    id: "default-explain-page",
-    name: "Explain This Page",
-    chatbotId: "claude",
-    urlFilter: "*://*/*",
-    template: "Please explain what this page is about: {URL}",
-    accountIndex: null,
-    enabled: true,
-  },
+  }
 ];
 
 export async function initializeDefaults() {

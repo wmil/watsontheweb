@@ -1,4 +1,4 @@
-# Watson The Web
+# Watson the Web
 
 A Chrome extension (Manifest V3) that sends the current tab's URL to an AI chatbot with a pre-configured prompt template. Define configurations that match URL patterns, pick a chatbot, and open a new chat with your prompt already filled in.
 
@@ -9,7 +9,8 @@ A Chrome extension (Manifest V3) that sends the current tab's URL to an AI chatb
 - **Custom chatbots** — Add any web-based AI chat by providing a URL and CSS selector for the input element.
 - **Prompt templates** — Write templates with `{URL}` as a placeholder, replaced at runtime with the current tab's URL.
 - **Account switching** — Gemini-style multi-account support via URL patterns like `/u/{ACCOUNT}/app`.
-- **Default configurations** — Three example configurations ship out of the box so the extension works immediately after install.
+- **Badge count** — The extension icon displays a number badge showing how many configurations match the current tab's URL, updating as you navigate or switch tabs.
+- **Default configurations** — One example configuration ships out of the box so the extension works immediately after install.
 
 ## How It Works
 
@@ -38,7 +39,7 @@ shared/
   storage.js                   chrome.storage.local wrapper with full CRUD
   url-matcher.js               Glob-to-regex URL pattern matching
 icons/
-  icon16.png                   Extension icons (blue circle with "W")
+  icon16.png                   Extension icons (atom diagram)
   icon48.png
   icon128.png
 ```
@@ -53,11 +54,10 @@ Three ES modules imported by the popup, options page, and service worker.
 
 | Pattern | Matches |
 |---------|---------|
+| `**` | Any characters (including `/`) |
 | `*` | Any characters except `/` |
-| `**` | Any characters including `/` |
-| `?` | A single character |
 
-All other regex special characters are escaped. Matching is case-insensitive.
+All other characters (including `?`) are treated as literals so that query strings can be expressed naturally. Matching is case-insensitive.
 
 **`chatbots.js`** exports the `BUILT_IN_CHATBOTS` array and two helper functions:
 
@@ -71,9 +71,10 @@ All other regex special characters are escaped. Matching is case-insensitive.
 An ES module service worker that:
 
 1. Calls `initializeDefaults()` on `chrome.runtime.onInstalled` to seed default data.
-2. Listens for `openChatbot` messages from the popup. On receipt, it resolves the chatbot URL, creates a new tab, and stores the tab ID in a `pendingFills` map.
-3. Listens for `chrome.tabs.onUpdated`. When a pending tab completes loading, it injects the `fillPrompt` function via `chrome.scripting.executeScript` with the prompt text and CSS selector as arguments.
-4. Cleans up the pending map when tabs are closed before loading (`chrome.tabs.onRemoved`).
+2. Maintains a badge on the extension icon showing the number of matching configurations for the active tab. Listens for `chrome.tabs.onActivated` (tab switch), `chrome.tabs.onUpdated` (URL change), and `chrome.storage.onChanged` (configuration edits) to keep the badge current.
+3. Listens for `openChatbot` messages from the popup. On receipt, it resolves the chatbot URL, creates a new tab, and stores the tab ID in a `pendingFills` map.
+4. Listens for `chrome.tabs.onUpdated`. When a pending tab completes loading, it injects the `fillPrompt` function via `chrome.scripting.executeScript` with the prompt text and CSS selector as arguments.
+5. Cleans up the pending map when tabs are closed before loading (`chrome.tabs.onRemoved`).
 
 The `fillPrompt` function is self-contained (no imports) because it runs in the target page's context. It polls for the input element, then uses the appropriate fill strategy based on element type.
 
@@ -177,7 +178,7 @@ Both forms support add and edit modes, with the same form pre-filled for edits. 
 2. Open Chrome and navigate to `chrome://extensions`.
 3. Enable **Developer mode** (toggle in the top-right corner).
 4. Click **Load unpacked** and select the repository directory.
-5. The Watson The Web icon appears in the toolbar. Click it on any page to see matching configurations.
+5. The Watson the Web icon appears in the toolbar. Click it on any page to see matching configurations.
 
 ## Development
 
